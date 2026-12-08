@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<xs:schema id="AcademicaDataSet" xmlns:xs="http://www.w3.org/2001/XMLSchema" xmlns:msdata="urn:schemas-microsoft-com:xml-msdata">
+<xs:element name="AcademicaDataSet" msdata:IsDataSet="true" msdata:UseCurrentLocale="true">
+<xs:complexType><xs:choice minOccurs="0" maxOccurs="unbounded">
+<xs:element name="alumnos"><xs:complexType><xs:sequence><xs:element name="idAlumno" type="xs:int" minOccurs="1" /><xs:element name="codigo" type="xs:string" minOccurs="1" /><xs:element name="nombre" type="xs:string" minOccurs="1" /><xs:element name="direccion" type="xs:string" minOccurs="0" /><xs:element name="telefono" type="xs:string" minOccurs="0" /><xs:element name="email" type="xs:string" minOccurs="0" /></xs:sequence></xs:complexType></xs:element>
+<xs:element name="materias"><xs:complexType><xs:sequence><xs:element name="idMateria" type="xs:int" minOccurs="1" /><xs:element name="codigo" type="xs:int" minOccurs="1" /><xs:element name="nombre" type="xs:string" minOccurs="1" /><xs:element name="uv" type="xs:int" minOccurs="1" /></xs:sequence></xs:complexType></xs:element>
+<xs:element name="periodos"><xs:complexType><xs:sequence><xs:element name="idPeriodo" type="xs:int" minOccurs="1" /><xs:element name="periodo" type="xs:string" minOccurs="1" /><xs:element name="fecha" type="xs:dateTime" minOccurs="1" /></xs:sequence></xs:complexType></xs:element>
+<xs:element name="docentes"><xs:complexType><xs:sequence><xs:element name="idDocente" type="xs:int" minOccurs="1" /><xs:element name="codigo" type="xs:string" minOccurs="1" /><xs:element name="nombre" type="xs:string" minOccurs="1" /><xs:element name="direccion" type="xs:string" minOccurs="0" /><xs:element name="telefono" type="xs:string" minOccurs="0" /><xs:element name="email" type="xs:string" minOccurs="0" /><xs:element name="escalafon" type="xs:string" minOccurs="0" /></xs:sequence></xs:complexType></xs:element>
+<xs:element name="matriculas"><xs:complexType><xs:sequence><xs:element name="idMatricula" type="xs:int" minOccurs="1" /><xs:element name="idAlumno" type="xs:int" minOccurs="1" /><xs:element name="idPeriodo" type="xs:int" minOccurs="1" /><xs:element name="fecha" type="xs:dateTime" minOccurs="1" /></xs:sequence></xs:complexType></xs:element>
+</xs:choice></xs:complexType>
+<xs:unique name="PK_alumnos" msdata:PrimaryKey="true"><xs:selector xpath=".//alumnos"/><xs:field xpath="idAlumno"/></xs:unique>
+<xs:unique name="PK_materias" msdata:PrimaryKey="true"><xs:selector xpath=".//materias"/><xs:field xpath="idMateria"/></xs:unique>
+<xs:unique name="PK_periodos" msdata:PrimaryKey="true"><xs:selector xpath=".//periodos"/><xs:field xpath="idPeriodo"/></xs:unique>
+<xs:unique name="PK_docentes" msdata:PrimaryKey="true"><xs:selector xpath=".//docentes"/><xs:field xpath="idDocente"/></xs:unique>
+<xs:unique name="PK_matriculas" msdata:PrimaryKey="true"><xs:selector xpath=".//matriculas"/><xs:field xpath="idMatricula"/></xs:unique>
+</xs:element></xs:schema>
