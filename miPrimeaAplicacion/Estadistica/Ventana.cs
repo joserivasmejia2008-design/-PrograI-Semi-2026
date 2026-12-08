@@ -7,6 +7,16 @@ public partial class Ventana : Form {
  public Ventana(){InitializeComponent();}
  private void Limpiar(object sender, EventArgs e){serie.Clear();resultados.Items.Clear();serie.Focus();}
  private void Procesar(object sender, EventArgs e){Calcular();}
+        internal void PruebaBotones()
+        {
+            serie.Text = "2,4,6";
+            procesar.PerformClick();
+            if (resultados.Items.Count != 4 || resultados.Items[0].ToString() != "Media: 4")
+                throw new InvalidOperationException("Fallo del botón Procesar");
+            limpiar.PerformClick();
+            if (resultados.Items.Count != 0 || serie.Text.Length != 0)
+                throw new InvalidOperationException("Fallo del botón Limpiar");
+        }
         void Calcular()
         {
             resultados.Items.Clear();
