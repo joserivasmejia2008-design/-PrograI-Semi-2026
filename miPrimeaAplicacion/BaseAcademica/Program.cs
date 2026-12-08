@@ -3,6 +3,7 @@ using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
 using System.IO;
+using System.Linq;
 using System.Windows.Forms;
 
 namespace BaseAcademica
@@ -10,10 +11,20 @@ namespace BaseAcademica
     static class Program
     {
         [STAThread]
-        static void Main()
+        static void Main(string[] args)
         {
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
+            if (Array.IndexOf(args, "--prueba") >= 0)
+            {
+                using (var ventana = new ConsultaAcademica())
+                {
+                    ventana.Show();
+                    ventana.PruebaConsulta();
+                    ventana.Close();
+                }
+                return;
+            }
             Application.Run(new ConsultaAcademica());
         }
     }
@@ -41,6 +52,19 @@ namespace BaseAcademica
             Controls.AddRange(new Control[] { tablas, actualizar, grid });
             tablas.SelectedIndex = 0;
             actualizar.Click += (s,e) => Cargar();
+        }
+        internal void PruebaConsulta()
+        {
+            var boton = Controls.OfType<Button>().First();
+            foreach (var tabla in tablas.Items)
+            {
+                tablas.SelectedItem = tabla;
+                grid.DataSource = null;
+                boton.PerformClick();
+                var resultado = grid.DataSource as DataTable;
+                if (resultado == null || resultado.TableName != tabla.ToString())
+                    throw new InvalidOperationException("Falló la consulta de " + tabla);
+            }
         }
         private void Cargar()
         {
