@@ -14,3 +14,9 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - run: dotnet build "miPrimeaAplicacion/Estadistica/Estadistica.csproj" --configuration Release
+      - name: Probar botones
+        shell: pwsh
+        run: |
+          $p = Start-Process 'miPrimeaAplicacion/Estadistica/bin/Release/net48/Estadistica.exe' -ArgumentList '--prueba' -PassThru
+          if (-not $p.WaitForExit(30000)) { $p.Kill(); throw 'Tiempo agotado' }
+          if ($p.ExitCode -ne 0) { throw 'Prueba fallida' }
