@@ -1,0 +1,32 @@
+name: Guardar capturas de formularios
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/workflows/publicar-capturas.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+  actions: read
+jobs:
+  publicar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          github-token: ${{ github.token }}
+          run-id: 48164301765
+          pattern: capturas-*
+          path: capturas
+          merge-multiple: true
+      - name: Publicar capturas verificadas
+        run: |
+          test -s capturas/SistemaTriaj.png
+          test -s capturas/WindowsApp3.png
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add capturas/SistemaTriaj.png capturas/WindowsApp3.png
+          if git diff --cached --quiet; then exit 0; fi
+          git commit -m "Guardar capturas reales de formularios"
+          git push origin HEAD:master
