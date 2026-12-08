@@ -14,3 +14,23 @@ jobs:
         with:
           dotnet-version: '8.0.x'
       - run: dotnet build "miPrimeaAplicacion/BaseAcademica/BaseAcademica.csproj" --configuration Release
+      - name: Preparar base local
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          sqllocaldb start MSSQLLocalDB
+          if ($LASTEXITCODE -ne 0) { throw 'LocalDB no disponible' }
+          $cn = New-Object System.Data.SqlClient.SqlConnection "Server=(localdb)\MSSQLLocalDB;Database=master;Integrated Security=True"
+          $cn.Open()
+          try {
+            $script = Get-Content 'miPrimeaAplicacion/BaseAcademica/db_academica.sql' -Raw
+            foreach ($batch in [regex]::Split($script,'(?im)^\s*GO\s*$')) {
+              if ($batch.Trim()) { $cmd=$cn.CreateCommand(); $cmd.CommandText=$batch; [void]$cmd.ExecuteNonQuery(); $cmd.Dispose() }
+            }
+          } finally { $cn.Close() }
+      - name: Probar consultas del formulario
+        shell: pwsh
+        run: |
+          $p = Start-Process 'miPrimeaAplicacion/BaseAcademica/bin/Release/net48/BaseAcademica.exe' -ArgumentList '--prueba' -PassThru
+          if (-not $p.WaitForExit(30000)) { $p.Kill(); throw 'Tiempo agotado' }
+          if ($p.ExitCode -ne 0) { throw 'Prueba fallida' }
