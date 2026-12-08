@@ -17,6 +17,8 @@ jobs:
         project:
           - 'miPrimeaAplicacion/SistemaTriaj/SistemaTriaj.csproj'
           - 'miPrimeaAplicacion/WindowsApp3/WindowsApp3/WindowsApp3.vbproj'
+          - 'miPrimeaAplicacion/Parcial2-1/Parcial2-1/Parcial2-1.csproj'
+          - 'miPrimeaAplicacion/miPrimeaAplicacion/miPrimeaAplicacion.csproj'
     steps:
       - uses: actions/checkout@v4
       - uses: microsoft/setup-msbuild@v2
