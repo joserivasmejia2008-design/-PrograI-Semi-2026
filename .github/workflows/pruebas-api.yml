@@ -1,0 +1,46 @@
+name: Pruebas CRUD API
+on:
+  push:
+    branches: [webapp]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  pruebas:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.x'
+      - name: Compilar
+        run: dotnet build webapp/AcademicaApi/AcademicaApi.csproj -c Release
+      - name: Probar operaciones
+        shell: powershell
+        run: |
+          $ErrorActionPreference = 'Stop'
+          sqllocaldb start MSSQLLocalDB
+          if ($LASTEXITCODE -ne 0) { throw 'LocalDB no disponible' }
+          $env:ASPNETCORE_URLS = 'http://localhost:5080'
+          $proc = Start-Process dotnet -ArgumentList 'webapp/AcademicaApi/bin/Release/net8.0/AcademicaApi.dll' -WorkingDirectory (Get-Location) -PassThru
+          try {
+            $url='http://localhost:5080/api'
+            $ready=$false
+            for($i=0;$i -lt 60;$i++){try{Invoke-RestMethod $url | Out-Null; $ready=$true; break}catch{Start-Sleep 1}}
+            if(-not $ready){throw 'API no disponible'}
+            function Crear($modulo,$datos){Invoke-RestMethod "$url/$modulo" -Method Post -ContentType 'application/json' -Body ($datos|ConvertTo-Json)}
+            $a=Crear 'alumnos' @{codigo='PRUEBA1';nombre='Alumno prueba'}
+            $d=Crear 'docentes' @{codigo='PRUEBA2';nombre='Docente prueba'}
+            $m=Crear 'materias' @{codigo=101;nombre='Materia prueba';uv=4}
+            $p=Crear 'periodos' @{nombre='Periodo prueba';fecha='2026-01-01T00:00:00'}
+            $n=Crear 'matriculas' @{alumnoId=$a.id;periodoId=$p.id;fecha='2026-01-01T00:00:00'}
+            foreach($item in @(@{mod='alumnos';obj=$a},@{mod='docentes';obj=$d},@{mod='materias';obj=$m},@{mod='periodos';obj=$p},@{mod='matriculas';obj=$n})){
+              $key=$item.obj.id
+              if((Invoke-RestMethod "$url/$($item.mod)/$key").id -ne $key){throw 'Consulta incorrecta'}
+              Invoke-RestMethod "$url/$($item.mod)" | Out-Null
+              Invoke-RestMethod "$url/$($item.mod)/$key" -Method Put -ContentType 'application/json' -Body ($item.obj|ConvertTo-Json) | Out-Null
+            }
+            foreach($item in @(@{mod='matriculas';obj=$n},@{mod='materias';obj=$m},@{mod='docentes';obj=$d},@{mod='periodos';obj=$p},@{mod='alumnos';obj=$a})){
+              Invoke-RestMethod "$url/$($item.mod)/$($item.obj.id)" -Method Delete | Out-Null
+            }
+          } finally { Stop-Process -Id $proc.Id -ErrorAction SilentlyContinue }
