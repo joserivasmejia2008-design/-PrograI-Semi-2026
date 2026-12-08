@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/scripts/pruebas-formularios.ps1'
       - '.github/workflows/pruebas-formularios.yml'
+      - 'miPrimeaAplicacion/**'
   workflow_dispatch:
 permissions:
   contents: read
