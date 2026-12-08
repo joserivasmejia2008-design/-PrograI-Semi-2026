@@ -1,0 +1,30 @@
+name: Compilar proyectos originales
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - "miPrimeaAplicacion/Mishi-App-para-web/Mishi-App para web/Mishi-App para web.csproj"
+          - "miPrimeaAplicacion/Parcial2-1/Parcial2-1/Parcial2-1.csproj"
+          - "miPrimeaAplicacion/SistemaTriaj/SistemaTriaj.csproj"
+          - "miPrimeaAplicacion/WindowsApp3/WindowsApp3/WindowsApp3.vbproj"
+          - "miPrimeaAplicacion/miPrimeaAplicacion/miPrimeaAplicacion.csproj"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - uses: microsoft/setup-msbuild@v2
+      - name: Compilar proyecto
+        shell: pwsh
+        run: |
+          msbuild "${{ matrix.project }}" /restore /p:Configuration=Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
