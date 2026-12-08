@@ -64,4 +64,4 @@
 
 # Language statistics: focus on application backend and desktop code.
 # Web frontend source remains tracked but is excluded from language statistics.
-miPrimeaAplicacion/Mishi-App-para-web/**/wwwroot/** linguist-detectable=false
+miPrimeaAplicacion/Mishi-App-para-web/**/wwwroot/** -linguist-detectable
