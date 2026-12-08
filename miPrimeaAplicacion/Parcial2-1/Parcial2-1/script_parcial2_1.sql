@@ -80,11 +80,7 @@ CREATE TABLE dbo.dnotas
 );
 GO
 
-INSERT INTO dbo.usuarios_usis018804 (usuario, clave, nombre, direccion, telefono) VALUES
-('admin01',   'Admin2026', 'Administrador del Sistema', 'Barrio El Calvario, Usulután',   '2662-0101'),
-('mlopez22',  'Lopez2026', 'María Fernanda López',      'Colonia Las Palmeras, Usulután', '7012-3456'),
-('cmartinez', 'Carlos123', 'Carlos Ernesto Martínez',   'Santiago de María, Usulután',    '7845-1122'),
-('USTR081726', 'MejiaUGB2026*', 'José Mejía', NULL, NULL);
+-- Crear el usuario local por separado mediante el script de alta de usuario.
 
 INSERT INTO dbo.alumnos (codigo, nombre, direccion, telefono) VALUES
 ('AL2026001', 'José Manuel Rivas',        'Barrio La Merced, Usulután',  '7123-4501'),
