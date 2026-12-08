@@ -22,7 +22,8 @@ jobs:
           sqllocaldb start MSSQLLocalDB
           if ($LASTEXITCODE -ne 0) { throw 'LocalDB no disponible' }
           $env:ASPNETCORE_URLS = 'http://localhost:5080'
-          $proc = Start-Process dotnet -ArgumentList 'webapp/AcademicaApi/bin/Release/net8.0/AcademicaApi.dll' -WorkingDirectory (Get-Location) -PassThru
+          $dir = (Resolve-Path 'webapp/AcademicaApi/bin/Release/net8.0').Path
+          $proc = Start-Process dotnet -ArgumentList 'AcademicaApi.dll' -WorkingDirectory $dir -RedirectStandardOutput "$env:RUNNER_TEMP/api-out.txt" -RedirectStandardError "$env:RUNNER_TEMP/api-err.txt" -PassThru
           try {
             $url='http://localhost:5080/api'
             $ready=$false
@@ -43,4 +44,4 @@ jobs:
             foreach($item in @(@{mod='matriculas';obj=$n},@{mod='materias';obj=$m},@{mod='docentes';obj=$d},@{mod='periodos';obj=$p},@{mod='alumnos';obj=$a})){
               Invoke-RestMethod "$url/$($item.mod)/$($item.obj.id)" -Method Delete | Out-Null
             }
-          } finally { Stop-Process -Id $proc.Id -ErrorAction SilentlyContinue }
+          } finally { Stop-Process -Id $proc.Id -ErrorAction SilentlyContinue; Get-Content "$env:RUNNER_TEMP/api-out.txt","$env:RUNNER_TEMP/api-err.txt" -ErrorAction SilentlyContinue }
