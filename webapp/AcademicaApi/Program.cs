@@ -6,6 +6,8 @@ builder.Services.AddDbContext<AcademicaDb>(o=>o.UseSqlServer(builder.Configurati
 builder.Services.AddControllers();
 var app = builder.Build();
 using(var scope=app.Services.CreateScope()) { await scope.ServiceProvider.GetRequiredService<AcademicaDb>().Database.EnsureCreatedAsync(); }
-app.MapGet("/",()=>new { nombre="API Académica", modulos=new[]{"alumnos","docentes","materias","periodos","matriculas"} });
+app.UseDefaultFiles();
+app.UseStaticFiles();
+app.MapGet("/api",()=>new { nombre="API Académica", modulos=new[]{"alumnos","docentes","materias","periodos","matriculas"} });
 app.MapControllers();
 app.Run();
