@@ -65,3 +65,9 @@
 # Language statistics: focus on application backend and desktop code.
 # Web frontend source remains tracked but is excluded from language statistics.
 miPrimeaAplicacion/Mishi-App-para-web/**/wwwroot/** -linguist-detectable
+
+# Language statistics for C# coursework (frontend files remain unchanged).
+*.cs linguist-detectable=true
+*.html -linguist-detectable
+*.js -linguist-detectable
+*.css -linguist-detectable
