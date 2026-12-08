@@ -114,10 +114,10 @@
     <None Include="App.config" />
   </ItemGroup>
   <ItemGroup>
-    <Content Include="db_academica.mdf">
+    <Content Include="db_academica.mdf" Condition="Exists('db_academica.mdf')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
-    <Content Include="db_academica_log.ldf">
+    <Content Include="db_academica_log.ldf" Condition="Exists('db_academica_log.ldf')">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <DependentUpon>db_academica.mdf</DependentUpon>
     </Content>
