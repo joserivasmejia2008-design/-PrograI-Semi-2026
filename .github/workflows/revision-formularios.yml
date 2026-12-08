@@ -1,0 +1,28 @@
+name: Revisar eventos de formularios originales
+on:
+  push:
+    branches: [master]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  inventario:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Inventario de controles y eventos
+        shell: pwsh
+        run: |
+          $files = Get-ChildItem miPrimeaAplicacion -Recurse -File | Where-Object { $_.Extension -in '.cs','.vb' -and $_.FullName -notmatch '[\\/](obj|bin)[\\/]' }
+          $result = foreach ($file in $files) {
+            $matches = Select-String -LiteralPath $file.FullName -Pattern '\.Click\s*\+=|AddHandler.*Click|Handles.*\.Click|new (System\.Windows\.Forms\.)?Button|New Button' 
+            foreach ($m in $matches) {
+              [PSCustomObject]@{ Archivo = [IO.Path]::GetRelativePath((Get-Location).Path,$file.FullName); Linea = $m.LineNumber; Codigo = $m.Line.Trim() }
+            }
+          }
+          $result | Export-Csv eventos-formularios.csv -NoTypeInformation -Encoding UTF8
+          if (-not $result) { throw 'No se encontraron eventos o botones' }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Inventario-eventos-formularios
+          path: eventos-formularios.csv
