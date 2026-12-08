@@ -44,4 +44,16 @@ if($nombre -eq 'SistemaTriaj'){
   (Campo $form 'btnLimpiar').PerformClick()
   if($monto.Text -ne '' -or $resultado.Text -notmatch '0[.,]00'){throw 'Limpieza incorrecta'}
  }finally{$form.Dispose()}
+}elseif($nombre -in 'Parcial2-1','miPrimeaAplicacion'){
+ $tipos=$asm.GetTypes() | Where-Object { -not $_.IsAbstract -and [Windows.Forms.Form].IsAssignableFrom($_) -and $_.GetConstructor([Type[]]@()) }
+ foreach($tipo in $tipos){
+  $form=[Activator]::CreateInstance($tipo)
+  try {
+   GuardarCaptura $form ($nombre+'-'+$tipo.Name)
+   $controles=New-Object System.Collections.Generic.List[object]
+   function Recorrer($c){foreach($h in $c.Controls){if($h -is [Windows.Forms.Button]){$controles.Add([PSCustomObject]@{Formulario=$tipo.Name;Nombre=$h.Name;Texto=$h.Text;Habilitado=$h.Enabled})};Recorrer $h}}
+   Recorrer $form
+   $controles | Export-Csv -Append -NoTypeInformation -Path "capturas/$nombre-controles.csv"
+  }finally{$form.Dispose()}
+ }
 }else{throw "Proyecto no cubierto: $nombre"}
