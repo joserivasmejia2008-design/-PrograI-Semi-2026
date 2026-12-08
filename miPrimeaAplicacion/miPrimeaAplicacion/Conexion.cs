@@ -16,9 +16,17 @@ namespace miPrimeaAplicacion {
         DataSet objDs = new DataSet(); //Representa una copia en memoria de la arquitectura de la BD
 
         public Conexion() {//Constructor e inicializador de los miembros de la clase
-            String cadenaCoenxion = @"Data Source=(LocalDB)\MSSQLLocalDB;AttachDbFilename=|DataDirectory|\db_academica.mdf;Integrated Security=True";
+            String cadenaCoenxion = @"Data Source=(LocalDB)\MSSQLLocalDB;Initial Catalog=db_academica;Integrated Security=True";
             objConexion.ConnectionString = cadenaCoenxion;
-            objConexion.Open(); //abrir la BD
+            using (var inicial = new SqlConnection(@"Data Source=(LocalDB)\MSSQLLocalDB;Initial Catalog=master;Integrated Security=True"))
+            {
+                inicial.Open();
+                using (var cmd = new SqlCommand("IF DB_ID(N'db_academica') IS NULL CREATE DATABASE db_academica", inicial))
+                    cmd.ExecuteNonQuery();
+            }
+            objConexion.Open();
+            using (var cmd = new SqlCommand("IF OBJECT_ID('dbo.alumnos','U') IS NULL CREATE TABLE dbo.alumnos(idAlumno INT IDENTITY PRIMARY KEY,codigo VARCHAR(25),nombre VARCHAR(100),direccion VARCHAR(120),telefono VARCHAR(20),email VARCHAR(120)); IF OBJECT_ID('dbo.materias','U') IS NULL CREATE TABLE dbo.materias(idMateria INT IDENTITY PRIMARY KEY,codigo INT,nombre VARCHAR(100),uv INT);", objConexion))
+                cmd.ExecuteNonQuery();
             crearTablaUsuarios(); //Crea la tabla usuarios_USTR081726 y sus 3 registros si aun no existen
         }
         // Punto 1: crea la tabla usuarios_USTR081726 (cambie USTR081726 por su codigo) con 3 registros
@@ -29,12 +37,7 @@ namespace miPrimeaAplicacion {
                 "CREATE TABLE usuarios_USTR081726 (" +
                 "idUsuario INT IDENTITY(1,1) PRIMARY KEY, " +
                 "usuario VARCHAR(35), clave VARCHAR(35), nombre VARCHAR(65), " +
-                "direccion VARCHAR(85), telefono VARCHAR(9)); " +
-                "IF NOT EXISTS (SELECT 1 FROM usuarios_USTR081726) " +
-                "INSERT INTO usuarios_USTR081726 (usuario,clave,nombre,direccion,telefono) VALUES " +
-                "('admin2026','Admin123','Administrador del Sistema','San Salvador','2222-2222')," +
-                "('jperez01','Clave2026','Juan Perez','Apopa, San Salvador','7777-1111')," +
-                "('mlopez02','Maria456','Maria Lopez','Soyapango','7777-2222')";
+                "direccion VARCHAR(85), telefono VARCHAR(9));";
             ejecutarSQL(sql);
         }
         public DataSet obtenerDatos() {
