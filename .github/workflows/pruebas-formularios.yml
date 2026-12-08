@@ -1,0 +1,37 @@
+name: Pruebas visuales y botones originales
+on:
+  push:
+    branches: [master]
+    paths:
+      - '.github/scripts/pruebas-formularios.ps1'
+      - '.github/workflows/pruebas-formularios.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  formularios:
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        project:
+          - 'miPrimeaAplicacion/SistemaTriaj/SistemaTriaj.csproj'
+          - 'miPrimeaAplicacion/WindowsApp3/WindowsApp3/WindowsApp3.vbproj'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: microsoft/setup-msbuild@v2
+      - name: Compilar
+        shell: pwsh
+        run: |
+          msbuild "${{ matrix.project }}" /restore /p:Configuration=Release
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Ejecutar pruebas y capturar formulario
+        shell: powershell
+        timeout-minutes: 3
+        run: powershell -NoProfile -STA -File .github/scripts/pruebas-formularios.ps1 -Proyecto "${{ matrix.project }}"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: capturas-${{ strategy.job-index }}
+          path: capturas/
+          if-no-files-found: ignore
