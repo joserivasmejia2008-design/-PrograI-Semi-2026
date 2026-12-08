@@ -1,0 +1,4 @@
+<Project Sdk="Microsoft.NET.Sdk">
+<PropertyGroup><OutputType>WinExe</OutputType><TargetFramework>net48</TargetFramework><UseWindowsForms>true</UseWindowsForms></PropertyGroup>
+<ItemGroup><None Update="AcademicaDataSet.xsd"><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></None><Reference Include="System.Data" /></ItemGroup>
+</Project>
